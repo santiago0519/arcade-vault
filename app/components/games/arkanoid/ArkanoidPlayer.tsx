@@ -36,6 +36,7 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
   const engineRef = useRef<ArkanoidEngine | null>(null);
   const [snap, setSnap] = useState<ArkanoidSnapshot>(INITIAL_SNAPSHOT);
   const [name] = useState('');
+  const [muted, setMuted] = useState(false);
 
   // El motor se crea al montar y se destruye al desmontar (navegación, Strict Mode),
   // así no quedan listeners de window ni loops de requestAnimationFrame duplicados.
@@ -76,6 +77,13 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
     engineRef.current?.togglePause();
   };
 
+  const toggleSound = (e: MouseEvent<HTMLButtonElement>) => {
+    blurTarget(e);
+    const next = !muted;
+    setMuted(next);
+    engineRef.current?.setMuted(next);
+  };
+
   const endGame = (e: MouseEvent<HTMLButtonElement>) => {
     blurTarget(e);
     engineRef.current?.end();
@@ -107,6 +115,9 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
         <div className="hud-actions">
           <button type="button" className="btn yellow" onClick={togglePause} disabled={!playing}>
             {paused ? 'REANUDAR' : 'PAUSA'}
+          </button>
+          <button type="button" className="btn" onClick={toggleSound}>
+            {muted ? 'SONIDO: NO' : 'SONIDO: SÍ'}
           </button>
           <button type="button" className="btn magenta" onClick={endGame} disabled={!playing}>
             FIN

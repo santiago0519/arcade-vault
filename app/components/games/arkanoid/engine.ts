@@ -65,6 +65,8 @@ const BLOCK_POINTS = 10;
 const MAX_DT = 50;
 
 const SPRITESHEET_SRC = '/games/arkanoid/spritesheet-breakout.png';
+const BOUNCE_SRC = '/games/arkanoid/ball-bounce.mp3';
+const BREAK_SRC = '/games/arkanoid/break-sound.mp3';
 
 const COLOR_BG = '#000';
 const COLOR_TEXT = '#fff';
@@ -94,6 +96,12 @@ interface Ball {
 interface Keys {
   left: boolean;
   right: boolean;
+}
+
+// Efectos que piden las reglas; el motor decide si suenan.
+interface Sounds {
+  bounce(): void; // paredes y pala
+  break(): void; // bloque roto
 }
 
 interface GameState {
@@ -154,23 +162,26 @@ function movePaddle(g: GameState, x: number) {
   g.paddleX = Math.max(0, Math.min(ARKANOID_WIDTH - PADDLE_W, x));
 }
 
-function bounceOnWalls(ball: Ball) {
+function bounceOnWalls(ball: Ball, sounds: Sounds) {
   if (ball.x <= 0) {
     ball.x = 0;
     ball.vx = Math.abs(ball.vx);
+    sounds.bounce();
   }
   if (ball.x + BALL_SIZE >= ARKANOID_WIDTH) {
     ball.x = ARKANOID_WIDTH - BALL_SIZE;
     ball.vx = -Math.abs(ball.vx);
+    sounds.bounce();
   }
   if (ball.y <= 0) {
     ball.y = 0;
     ball.vy = Math.abs(ball.vy);
+    sounds.bounce();
   }
 }
 
 // Solo invierte vy: el ángulo no depende del punto de impacto.
-function bounceOnPaddle(ball: Ball, paddleX: number) {
+function bounceOnPaddle(ball: Ball, paddleX: number, sounds: Sounds) {
   const bottom = ball.y + BALL_SIZE;
   if (
     ball.vy > 0 &&
@@ -181,6 +192,7 @@ function bounceOnPaddle(ball: Ball, paddleX: number) {
   ) {
     ball.y = PADDLE_Y - BALL_SIZE;
     ball.vy = -Math.abs(ball.vy);
+    sounds.bounce();
   }
 }
 
@@ -194,13 +206,14 @@ function hitsBlock(ball: Ball, block: Block): boolean {
 }
 
 // Rompe como máximo un bloque por frame.
-function breakBlock(g: GameState) {
+function breakBlock(g: GameState, sounds: Sounds) {
   const index = g.blocks.findIndex((block) => hitsBlock(g.ball, block));
   if (index === -1) return;
   const [block] = g.blocks.splice(index, 1);
   g.explosions.push({ ...block, elapsed: 0 });
   g.score += BLOCK_POINTS;
   g.ball.vy = -g.ball.vy;
+  sounds.break();
   if (g.blocks.length > 0) return;
   if (g.level < LEVELS.length) loadLevel(g, g.level + 1);
   else g.state = 'win';
@@ -213,7 +226,7 @@ function loseBall(g: GameState) {
 }
 
 // dt en segundos.
-function update(g: GameState, dt: number, keys: Keys) {
+function update(g: GameState, dt: number, keys: Keys, sounds: Sounds) {
   if (g.state !== 'playing') return;
 
   if (keys.left) movePaddle(g, g.paddleX - PADDLE_SPEED * dt);
@@ -222,9 +235,9 @@ function update(g: GameState, dt: number, keys: Keys) {
   g.ball.x += g.ball.vx * dt;
   g.ball.y += g.ball.vy * dt;
 
-  bounceOnWalls(g.ball);
-  bounceOnPaddle(g.ball, g.paddleX);
-  breakBlock(g);
+  bounceOnWalls(g.ball, sounds);
+  bounceOnPaddle(g.ball, g.paddleX, sounds);
+  breakBlock(g, sounds);
 
   for (const explosion of g.explosions) explosion.elapsed += dt * 1000;
   g.explosions = g.explosions.filter((explosion) => explosion.elapsed < EXPLOSION_DURATION);
@@ -308,6 +321,8 @@ export function createArkanoidEngine(opts: ArkanoidEngineOptions): ArkanoidEngin
   if (!ctx) throw new Error('Arkanoid: el canvas no soporta contexto 2D');
 
   const sheet = new Image();
+  const bounceAudio = new Audio(BOUNCE_SRC);
+  const breakAudio = new Audio(BREAK_SRC);
   const keys: Keys = { left: false, right: false };
   let g = initGame('loading');
   let paused = false;
@@ -317,6 +332,18 @@ export function createArkanoidEngine(opts: ArkanoidEngineOptions): ArkanoidEngin
   let lastTime: number | null = null;
   let gameOverNotified = false;
   let lastSnapshot: ArkanoidSnapshot | null = null;
+
+  // Un clon por efecto: dos rebotes seguidos pueden sonar a la vez.
+  const play = (audio: HTMLAudioElement) => {
+    if (muted) return;
+    const clone = audio.cloneNode() as HTMLAudioElement;
+    // El navegador rechaza play() hasta que el usuario interactúa: el juego sigue sin sonido.
+    clone.play().catch(() => {});
+  };
+  const sounds: Sounds = {
+    bounce: () => play(bounceAudio),
+    break: () => play(breakAudio),
+  };
 
   const isActive = () => !destroyed && !paused && g.state === 'playing';
 
@@ -363,7 +390,7 @@ export function createArkanoidEngine(opts: ArkanoidEngineOptions): ArkanoidEngin
     const dt = lastTime === null ? 0 : Math.min(ts - lastTime, MAX_DT);
     lastTime = ts;
     rafId = requestAnimationFrame(loop);
-    update(g, dt / 1000, keys);
+    update(g, dt / 1000, keys, sounds);
     sync();
   };
 
