@@ -1199,6 +1199,12 @@
       display: none;
     }
   }
+  /* ===== tetris (juego real): solo reglas con prefijo .av-tetris ===== */
+  .av-tetris-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
   /* fake in-screen game */
   .game-arena {
     position: absolute;
