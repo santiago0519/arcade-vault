@@ -1290,6 +1290,28 @@
       display: none;
     }
   }
+  /* ===== arkanoid (juego real): solo reglas con prefijo .av-arkanoid ===== */
+  .av-arkanoid-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .av-arkanoid-error {
+    padding: 0 16px;
+  }
+  .av-arkanoid-error .t {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--magenta);
+    text-shadow: 0 0 6px rgba(255, 0, 110, 0.5);
+  }
+  .av-arkanoid-error .d {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
   /* fake in-screen game */
   .game-arena {
     position: absolute;
