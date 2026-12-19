@@ -215,6 +215,7 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
           <span>{title} · CRT-83 · 60 HZ</span>
+          <span>SPRITES: PETRAHEIM</span>
         </div>
       </div>
 
