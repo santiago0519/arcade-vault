@@ -108,7 +108,7 @@ values
 
 ## Lecturas y herramientas obligatorias
 
-- Antes de escribir código de Next: leer lo relevante de `node_modules/next/dist/docs/01-app/` (Next 16 con `cacheComponents`; ver `AGENTS.md`).
+- Antes de escribir código de Next: leer lo relevante de `node_modules/next/dist/docs/app/` (Next 16 con `cacheComponents`; ver `AGENTS.md`).
 - UI nueva (portada, modal, estados): guiada por `/frontend-design` (`CLAUDE.md`).
 
 ## Criterios de aceptación reutilizables
