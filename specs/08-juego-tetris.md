@@ -1,6 +1,6 @@
 # SPEC 08 — Juego real de TETRIS
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** SPEC 06, SPEC 07
 > **Date:** 2026-12-09
 > **Objective:** Portar a TypeScript el juego de `references/started-games/03-tetris/` y jugarlo de verdad en `/juegos/tetris/jugar`, como entrada `tetris` del catálogo en Supabase, con HUD, pausa, fin de partida y guardado de puntuación en el leaderboard.
