@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { loadPlayerName, normalizePlayerName, savePlayerName } from '@/app/lib/player-name';
 import { insertScore } from '@/app/lib/scores';
 import {
@@ -35,7 +35,31 @@ function blurTarget(e: MouseEvent<HTMLElement>) {
   e.currentTarget.blur();
 }
 
+// Dispositivo sin puntero fino (móvil/tablet táctil): el juego solo se controla con teclado.
+const COARSE_QUERY = '(pointer: coarse)';
+const ANY_FINE_QUERY = '(any-pointer: fine)';
+
+function subscribePointer(onChange: () => void) {
+  const queries = [window.matchMedia(COARSE_QUERY), window.matchMedia(ANY_FINE_QUERY)];
+  queries.forEach((q) => q.addEventListener('change', onChange));
+  return () => queries.forEach((q) => q.removeEventListener('change', onChange));
+}
+
+function getNeedsKeyboard() {
+  return window.matchMedia(COARSE_QUERY).matches && !window.matchMedia(ANY_FINE_QUERY).matches;
+}
+
+// En el servidor no se sabe: no se muestra el aviso hasta hidratar.
+function getNeedsKeyboardServer() {
+  return false;
+}
+
 export default function TetrisPlayer({ title }: { title: string }) {
+  const needsKeyboard = useSyncExternalStore(
+    subscribePointer,
+    getNeedsKeyboard,
+    getNeedsKeyboardServer,
+  );
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<TetrisEngine | null>(null);
   const [snap, setSnap] = useState<TetrisSnapshot>(INITIAL_SNAPSHOT);
@@ -167,6 +191,21 @@ export default function TetrisPlayer({ title }: { title: string }) {
           </Link>
         </div>
       </div>
+
+      {needsKeyboard && (
+        <div className="av-tetris-kbd" role="status">
+          <span className="ico" aria-hidden="true">
+            ⌨
+          </span>
+          <div>
+            <div className="t">REQUIERE TECLADO</div>
+            <div className="d">
+              Se juega con ← → para mover, ↑ o X para rotar, ↓ para bajar y ESPACIO para dejar caer.
+              Conecta un teclado físico para jugar.
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="crt">
         <div className="crt-screen">
