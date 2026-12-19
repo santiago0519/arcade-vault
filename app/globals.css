@@ -1296,6 +1296,15 @@
     width: 100%;
     height: 100%;
   }
+  .av-arkanoid-win {
+    margin-bottom: 18px;
+    font-family: var(--pixel);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--green);
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+  }
   .av-arkanoid-error {
     padding: 0 16px;
   }
