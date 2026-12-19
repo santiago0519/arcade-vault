@@ -2,7 +2,14 @@
 // Sin React y sin acceso a window/document a nivel de módulo.
 
 import { BLOCK_COLS, LEVELS, type BlockColor } from './levels';
-import { EXPLOSION_DURATION } from './sprites';
+import {
+  BALL_SPRITE,
+  BLOCK_SPRITES,
+  EXPLOSION_DURATION,
+  EXPLOSION_FRAMES,
+  PADDLE_SPRITE,
+  type SpriteFrame,
+} from './sprites';
 
 export const ARKANOID_WIDTH = 800;
 export const ARKANOID_HEIGHT = 600;
@@ -28,6 +35,12 @@ const BLOCKS_ORIGIN_Y = 80;
 
 const INITIAL_LIVES = 3;
 const BLOCK_POINTS = 10;
+
+const COLOR_BG = '#000';
+const COLOR_TEXT = '#fff';
+const HUD_FONT = 'bold 18px monospace';
+const HUD_MARGIN = 10;
+const LIFE_GAP = 4; // px entre las pelotas que marcan las vidas
 
 // ── Estado ────────────────────────────────────────────────────────────────────
 
@@ -187,4 +200,60 @@ function update(g: GameState, dt: number, keys: Keys) {
   g.explosions = g.explosions.filter((explosion) => explosion.elapsed < EXPLOSION_DURATION);
 
   if (g.ball.y > ARKANOID_HEIGHT) loseBall(g);
+}
+
+// ── Dibujo ────────────────────────────────────────────────────────────────────
+
+function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  sheet: CanvasImageSource,
+  { sx, sy, sw, sh }: SpriteFrame,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  ctx.drawImage(sheet, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawExplosion(
+  ctx: CanvasRenderingContext2D,
+  sheet: CanvasImageSource,
+  { x, y, color, elapsed }: Explosion,
+) {
+  const frames = EXPLOSION_FRAMES[color];
+  const index = Math.floor((elapsed / EXPLOSION_DURATION) * frames.length);
+  drawSprite(ctx, sheet, frames[Math.min(index, frames.length - 1)], x, y, BLOCK_W, BLOCK_H);
+}
+
+function drawHUD(ctx: CanvasRenderingContext2D, sheet: CanvasImageSource, g: GameState) {
+  ctx.fillStyle = COLOR_TEXT;
+  ctx.font = HUD_FONT;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Score: ${g.score.toLocaleString('es-ES')}`, HUD_MARGIN, HUD_MARGIN);
+  ctx.textAlign = 'center';
+  ctx.fillText(`Nivel: ${g.level}`, ARKANOID_WIDTH / 2, HUD_MARGIN);
+
+  // Una pelota por vida, alineadas a la derecha
+  for (let i = 1; i <= g.lives; i++) {
+    const x = ARKANOID_WIDTH - HUD_MARGIN - i * (BALL_SIZE + LIFE_GAP);
+    drawSprite(ctx, sheet, BALL_SPRITE, x, HUD_MARGIN, BALL_SIZE, BALL_SIZE);
+  }
+}
+
+function draw(ctx: CanvasRenderingContext2D, sheet: CanvasImageSource, g: GameState) {
+  ctx.fillStyle = COLOR_BG;
+  ctx.fillRect(0, 0, ARKANOID_WIDTH, ARKANOID_HEIGHT);
+
+  for (const { x, y, color } of g.blocks) {
+    drawSprite(ctx, sheet, BLOCK_SPRITES[color], x, y, BLOCK_W, BLOCK_H);
+  }
+  for (const explosion of g.explosions) drawExplosion(ctx, sheet, explosion);
+
+  drawSprite(ctx, sheet, PADDLE_SPRITE, g.paddleX, PADDLE_Y, PADDLE_W, PADDLE_H);
+  drawSprite(ctx, sheet, BALL_SPRITE, g.ball.x, g.ball.y, BALL_SIZE, BALL_SIZE);
+
+  drawHUD(ctx, sheet, g);
+  // Sin overlays: la pausa y el fin de partida los muestra la plataforma.
 }
