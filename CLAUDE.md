@@ -8,7 +8,7 @@ Arcade Vault: an online platform to play games and compete for the highest score
 
 ## Next.js version caveat
 
-This uses Next.js 16.4.3 with React 19.3, which differs from older Next.js conventions. Per `AGENTS.md`, read the relevant guide in `node_modules/next/dist/docs/` (`01-app`, `02-pages`, `03-architecture`, `04-community`) before writing Next.js code, and heed deprecation notices. This project uses the App Router (`app/`).
+This uses Next.js 16.5.3 with React 19.3, which differs from older Next.js conventions. Per `AGENTS.md`, read the relevant guide in `node_modules/next/dist/docs/` (`app`, `pages`, `architecture`, `community`) before writing Next.js code, and heed deprecation notices. This project uses the App Router (`app/`).
 
 ## Architecture notes
 
