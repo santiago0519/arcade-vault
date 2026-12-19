@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { normalizePlayerName } from '@/app/lib/player-name';
 import {
   ARKANOID_HEIGHT,
   ARKANOID_WIDTH,
@@ -21,6 +22,7 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ArkanoidEngine | null>(null);
   const [snap, setSnap] = useState<ArkanoidSnapshot>(INITIAL_SNAPSHOT);
+  const [name] = useState('');
 
   // El motor se crea al montar y se destruye al desmontar (navegación, Strict Mode),
   // así no quedan listeners de window ni loops de requestAnimationFrame duplicados.
@@ -42,6 +44,29 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
 
   return (
     <div className="av-player av-arkanoid fade-in">
+      <div className="player-hud">
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+          <div className="hud-stat">
+            <div className="l">Jugador</div>
+            <div className="v" style={{ color: 'var(--ink)' }}>
+              {normalizePlayerName(name)}
+            </div>
+          </div>
+          <div className="hud-stat">
+            <div className="l">Puntuación</div>
+            <div className="v">{snap.score.toLocaleString('es-ES')}</div>
+          </div>
+          <div className="hud-stat lives">
+            <div className="l">Vidas</div>
+            <div className="v">{'♥ '.repeat(Math.max(0, snap.lives)).trim() || '—'}</div>
+          </div>
+          <div className="hud-stat level">
+            <div className="l">Nivel</div>
+            <div className="v">{String(snap.level).padStart(2, '0')}</div>
+          </div>
+        </div>
+      </div>
+
       <div className="crt">
         <div className="crt-screen">
           <canvas
