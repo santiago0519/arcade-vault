@@ -1,6 +1,6 @@
 # SPEC 08 — Juego real de TETRIS
 
-> **Status:** Borrador
+> **Status:** Implementado
 > **Depends on:** SPEC 06, SPEC 07
 > **Date:** 2026-12-09
 > **Objective:** Portar a TypeScript el juego de `references/started-games/03-tetris/` y jugarlo de verdad en `/juegos/tetris/jugar`, como entrada `tetris` del catálogo en Supabase, con HUD, pausa, fin de partida y guardado de puntuación en el leaderboard.
@@ -11,7 +11,7 @@
 
 `references/started-games/03-tetris/` trae un Tetris completo en canvas (`game.js`, 332 líneas, sin dependencias) pensado para abrirse como página suelta. Usa globales y `getElementById`, registra el teclado en `document` al cargar y arranca solo su `requestAnimationFrame`. Pinta el HUD en el DOM, tiene su propio overlay de pausa y de fin de partida y un selector de tema claro/oscuro.
 
-Tiene tablero de 10×20, pieza fantasma, vista de la siguiente pieza, wall kicks, soft drop, hard drop y niveles. Además de las 7 piezas clásicas incluye una octava, la "tuerca": un 3×3 con el centro hueco. El README no la menciona, pero está en `game.js`.
+Tiene tablero de 10×20, pieza fantasma, vista de la siguiente pieza, wall kicks, soft drop, hard drop y niveles. Además de las 7 piezas clásicas incluye una octava, la "tuerca": un 3×3 con el centro hueco. El README no la menciona, pero está en `game.js`. El port no la incluye (ver "Decisions").
 
 Esta spec aplica el patrón fijado por SPEC 06 (motor en TypeScript sin React, Client Component, play-page propia) y SPEC 07 (catálogo y leaderboard en Supabase) a un segundo juego.
 
@@ -22,9 +22,10 @@ Esta spec aplica el patrón fijado por SPEC 06 (motor en TypeScript sin React, C
 **In:**
 
 - Migración SQL versionada `supabase/migrations/<YYYYMMDDHHMMSS>_add_game_tetris.sql` con un `insert into public.games` (`id: "tetris"`, `title: "TETRIS"`, `category: "PUZZLE"`, `color: "magenta"`, `cover: "cover-tetris"`, `sort_order: 1`, descripciones en español). Se aplica con `apply_migration` del MCP (proyecto `imvsthhqtrwbffpzriuz`).
-- Portada CSS `cover-tetris` en `app/globals.css`, junto a `cover-asteroides`: piezas apiladas y una pieza cayendo, con la paleta original, sobre fondo `#0f0f17`. Incluye la tuerca.
+- Portada CSS `cover-tetris` en `app/globals.css`, junto a `cover-asteroides`: piezas apiladas y una pieza cayendo, con la paleta original, sobre fondo `#0f0f17`. Sin la tuerca.
+- Migración `supabase/migrations/<YYYYMMDDHHMMSS>_fix_tetris_description.sql`: corrige `long_description` a siete piezas, porque la primera migración ya estaba aplicada con la tuerca.
 - Motor en `app/components/games/tetris/engine.ts`, sin React ni globales de módulo:
-  - Tablero 10×20 con bloques de 30 px, 8 piezas con la misma probabilidad, rotación horaria con kicks `[0, -1, 1, -2, 2]`, pieza fantasma, soft drop, hard drop y limpieza de líneas.
+  - Tablero 10×20 con bloques de 30 px, las 7 piezas clásicas con la misma probabilidad, rotación horaria con kicks `[0, -1, 1, -2, 2]`, pieza fantasma, soft drop, hard drop y limpieza de líneas.
   - Puntuación, niveles y velocidad exactos del original (ver "Reglas").
   - Estilo visual original: paleta pastel de `game.js` y colores del tema oscuro de `style.css`.
   - Un solo canvas 800×600 con el tablero centrado, `SCORE`, `LINES` y `LEVEL` a la izquierda y `NEXT` a la derecha.
@@ -48,6 +49,7 @@ Esta spec aplica el patrón fijado por SPEC 06 (motor en TypeScript sin React, C
 - Controles táctiles.
 - Sonido.
 - Tema claro del original.
+- La tuerca, la octava pieza del original.
 - Mecánicas que no existen en `game.js`: guardar pieza (hold), bolsa de 7, lock delay, rotación antihoraria, T-spins, combos.
 - Borrar la portada `cover-tetro`.
 - Arkanoid (`references/started-games/04-arkanoid`).
@@ -67,6 +69,14 @@ values
    'Encaja las piezas, completa líneas y no llegues arriba.',
    'Ocho piezas caen sobre un tablero de 10×20, entre ellas la tuerca, un anillo con el centro hueco. Muévelas, gíralas o déjalas caer de golpe para completar líneas. Cada diez líneas sube el nivel y la caída se acelera.',
    'PUZZLE', 'cover-tetris', 'magenta', 1);
+```
+
+Corrección posterior, al dejar fuera la tuerca (`fix_tetris_description`):
+
+```sql
+update public.games
+set long_description = 'Siete piezas caen sobre un tablero de 10×20. Muévelas, gíralas o déjalas caer de golpe para completar líneas. Cada diez líneas sube el nivel y la caída se acelera.'
+where id = 'tetris';
 ```
 
 Sin tablas nuevas: las puntuaciones usan `public.scores` con `game_id = 'tetris'` y `user_id` nulo. `database.types.ts` no cambia.
@@ -187,7 +197,7 @@ Antes de empezar, leer en `node_modules/next/dist/docs/01-app/` la guía de lím
 - [ ] `/juegos/tetris` enlaza a `/juegos/tetris/jugar`.
 - [ ] `←`/`→` mueven la pieza, `↑` y `X` la rotan en sentido horario, `↓` la baja una fila y `Espacio` la deja caer y la fija.
 - [ ] Una pieza pegada a la pared rota desplazándose hasta 2 columnas.
-- [ ] Aparecen las 8 piezas, incluida la tuerca, con los colores de `game.js`.
+- [ ] Aparecen las 7 piezas clásicas, sin la tuerca, con los colores de `game.js`.
 - [ ] La pieza fantasma marca dónde aterrizará la pieza actual y `NEXT` muestra la que sale después.
 - [ ] Limpiar 1, 2, 3 o 4 líneas en nivel 1 suma 100, 300, 500 u 800 puntos, además de los puntos de caída.
 - [ ] Soft drop suma 1 punto por fila y hard drop 2 puntos por fila recorrida.
@@ -214,7 +224,8 @@ Antes de empezar, leer en `node_modules/next/dist/docs/01-app/` la guía de lím
 
 - **Sí:** título `TETRIS` e id `tetris`. Decisión del usuario.
 - **No:** nombres propios como `CAÍDA` o `BLOQUES`. Se propusieron para evitar la marca registrada; el usuario prefirió el original.
-- **Sí:** portar las 8 piezas, incluida la tuerca. Decisión del usuario; fidelidad a `game.js`.
+- **Sí:** portar solo las 7 piezas clásicas. Decisión del usuario durante la implementación (2026-12-18); sustituye a la de portar las 8.
+- **No:** la tuerca. Queda comentada en `engine.ts`.
 - **Sí:** un solo canvas 800×600 con paneles laterales. Decisión del usuario; encaja en `crt-screen` sin CSS de marco nuevo.
 - **No:** segundo canvas para la siguiente pieza en React, ni un marco CRT vertical.
 - **Sí:** paleta original. Decisión del usuario.
@@ -261,6 +272,7 @@ Antes de empezar, leer en `node_modules/next/dist/docs/01-app/` la guía de lím
 - Controles táctiles.
 - Sonido.
 - Tema claro.
+- La tuerca.
 - Mecánicas que no están en `game.js` (hold, bolsa de 7, lock delay, T-spins, combos).
 - Arkanoid.
 - Tests automatizados.

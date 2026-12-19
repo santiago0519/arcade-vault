@@ -780,6 +780,18 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cpolygon points='130,80 114,105 95,126 69,114 40,109 36,80 49,58 65,33 92,42 117,53'/%3E%3Cpolygon points='350,215 338,230 325,244 309,234 294,225 296,206 305,189 324,194 341,198'/%3E%3Cpolygon points='316,70 308,78 300,85 292,78 284,70 291,61 300,56 307,63'/%3E%3Cpolygon points='371,140 363,148 355,155 347,148 339,140 346,131 355,126 362,133'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='1.2' stroke-linecap='round' opacity='.7'%3E%3Cline x1='60' y1='250' x2='54' y2='256'/%3E%3Cline x1='72' y1='262' x2='78' y2='270'/%3E%3Cline x1='48' y1='268' x2='41' y2='270'/%3E%3Cline x1='66' y1='240' x2='68' y2='231'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='224' cy='135' r='2.2'/%3E%3Ccircle cx='250' cy='113' r='2.2'/%3E%3Ccircle cx='277' cy='90' r='2.2'/%3E%3C/g%3E%3Cg transform='translate(190 165) rotate(-41) scale(1.8)' fill='none' stroke-linejoin='round'%3E%3Cpolygon points='20,0 -12,-9 -7,0 -12,9' stroke='%23fff' stroke-width='1.1'/%3E%3Cpolyline points='-8,-4 -19,0 -8,4' stroke='%23ff8200' stroke-width='1.1'/%3E%3C/g%3E%3Cg transform='translate(110 220)'%3E%3Crect x='-11' y='-11' width='22' height='22' transform='rotate(45)' fill='none' stroke='%230ff' stroke-width='2'/%3E%3Ctext y='4' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='11' fill='%230ff'%3E3x%3C/text%3E%3C/g%3E%3C/svg%3E");
     filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
   }
+  /* Tetris: paleta y bloques de game.js; una T cae hacia su hueco */
+  .cover-tetris {
+    background: #0f0f17;
+    overflow: hidden;
+  }
+  .cover-tetris::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M25 0v300M50 0v300M75 0v300M100 0v300M125 0v300M150 0v300M175 0v300M200 0v300M225 0v300M250 0v300M275 0v300M300 0v300M325 0v300M350 0v300M375 0v300M0 25h400M0 50h400M0 75h400M0 100h400M0 125h400M0 150h400M0 175h400M0 200h400M0 225h400M0 250h400M0 275h400' stroke='%2322222e'/%3E%3Cpath fill='%2381c784' d='M26 201h23v23h-23zM51 201h23v23h-23zM1 226h23v23h-23zM26 226h23v23h-23z'/%3E%3Cpath fill='%23ba68c8' d='M76 201h23v23h-23zM51 226h23v23h-23zM76 226h23v23h-23zM101 226h23v23h-23zM301 251h23v23h-23zM276 276h23v23h-23zM301 276h23v23h-23zM326 276h23v23h-23z'/%3E%3Cpath fill='%23ffd54f' d='M126 201h23v23h-23zM151 201h23v23h-23zM126 226h23v23h-23zM151 226h23v23h-23zM351 251h23v23h-23zM376 251h23v23h-23zM351 276h23v23h-23zM376 276h23v23h-23z'/%3E%3Cpath fill='%2390caf9' d='M251 201h23v23h-23zM276 201h23v23h-23zM251 226h23v23h-23zM26 251h23v23h-23zM251 251h23v23h-23zM26 276h23v23h-23zM51 276h23v23h-23zM76 276h23v23h-23z'/%3E%3Cpath fill='%23e57373' d='M326 201h23v23h-23zM351 201h23v23h-23zM351 226h23v23h-23zM376 226h23v23h-23z'/%3E%3Cpath fill='%23ffb74d' d='M276 226h23v23h-23zM301 226h23v23h-23zM326 226h23v23h-23zM151 251h23v23h-23zM276 251h23v23h-23zM101 276h23v23h-23zM126 276h23v23h-23zM151 276h23v23h-23z'/%3E%3Cpath fill='%234dd0e1' d='M51 251h23v23h-23zM76 251h23v23h-23zM101 251h23v23h-23zM126 251h23v23h-23zM176 276h23v23h-23zM201 276h23v23h-23zM226 276h23v23h-23zM251 276h23v23h-23z'/%3E%3Cpath fill='%23ba68c8' d='M201 51h23v23h-23zM176 76h23v23h-23zM201 76h23v23h-23zM226 76h23v23h-23z'/%3E%3Cpath fill='%23ba68c8' opacity='.2' d='M201 226h23v23h-23zM176 251h23v23h-23zM201 251h23v23h-23zM226 251h23v23h-23z'/%3E%3Cpath fill='%23fff' opacity='.12' d='M26 201h23v4h-23zM51 201h23v4h-23zM1 226h23v4h-23zM26 226h23v4h-23zM76 201h23v4h-23zM51 226h23v4h-23zM76 226h23v4h-23zM101 226h23v4h-23zM301 251h23v4h-23zM276 276h23v4h-23zM301 276h23v4h-23zM326 276h23v4h-23zM126 201h23v4h-23zM151 201h23v4h-23zM126 226h23v4h-23zM151 226h23v4h-23zM351 251h23v4h-23zM376 251h23v4h-23zM351 276h23v4h-23zM376 276h23v4h-23zM251 201h23v4h-23zM276 201h23v4h-23zM251 226h23v4h-23zM26 251h23v4h-23zM251 251h23v4h-23zM26 276h23v4h-23zM51 276h23v4h-23zM76 276h23v4h-23zM326 201h23v4h-23zM351 201h23v4h-23zM351 226h23v4h-23zM376 226h23v4h-23zM276 226h23v4h-23zM301 226h23v4h-23zM326 226h23v4h-23zM151 251h23v4h-23zM276 251h23v4h-23zM101 276h23v4h-23zM126 276h23v4h-23zM151 276h23v4h-23zM51 251h23v4h-23zM76 251h23v4h-23zM101 251h23v4h-23zM126 251h23v4h-23zM176 276h23v4h-23zM201 276h23v4h-23zM226 276h23v4h-23zM251 276h23v4h-23zM201 51h23v4h-23zM176 76h23v4h-23zM201 76h23v4h-23zM226 76h23v4h-23z'/%3E%3C/svg%3E");
+  }
   .cover-rocas {
     background: radial-gradient(circle at 50% 50%, #0a0a30, #000);
   }
@@ -1184,6 +1196,85 @@
   }
   @media (max-width: 400px) {
     .av-asteroids .crt-bottom > :last-child {
+      display: none;
+    }
+  }
+  /* ===== tetris (juego real): solo reglas con prefijo .av-tetris ===== */
+  .av-tetris-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .av-tetris .hud-stat.lines .v {
+    color: var(--magenta);
+    text-shadow: 0 0 6px rgba(255, 0, 110, 0.5);
+  }
+  .av-tetris-kbd {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border: 1px solid var(--yellow);
+    background: rgba(245, 255, 0, 0.05);
+    box-shadow: inset 0 0 14px rgba(245, 255, 0, 0.12);
+  }
+  .av-tetris-kbd .ico {
+    flex: none;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--yellow);
+    text-shadow: 0 0 8px rgba(245, 255, 0, 0.6);
+  }
+  .av-tetris-kbd .t {
+    font-family: var(--pixel);
+    font-size: 12px;
+    color: var(--yellow);
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 6px rgba(245, 255, 0, 0.5);
+  }
+  .av-tetris-kbd .d {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+    letter-spacing: 0.04em;
+  }
+  @media (max-width: 640px) {
+    .av-tetris .player-hud {
+      padding: 12px;
+    }
+    .av-tetris .crt {
+      padding: 12px;
+      border-radius: 18px;
+    }
+    .av-tetris .crt-screen {
+      border-radius: 8px / 18px;
+    }
+    .av-tetris .crt-bottom {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .av-tetris .modal {
+      padding: 24px 18px;
+    }
+    .av-tetris .modal .input-row {
+      flex-wrap: wrap;
+    }
+    .av-tetris .modal .input-row input {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+    .av-tetris .modal .input-row .btn {
+      flex: 1;
+    }
+  }
+  @media (max-width: 400px) {
+    .av-tetris .crt-bottom > :last-child {
       display: none;
     }
   }
