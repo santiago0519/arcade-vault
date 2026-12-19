@@ -108,7 +108,7 @@ Aplica las reglas de la fase 4 de `/spec`:
 - No tocar `asteroides`, `PlayerSkeleton`, `/juegos/[id]`, `/salon`, `/juegos` ni la Home: ya leen de Supabase.
 - Sin tablas nuevas por juego: las puntuaciones van a `public.scores` con `game_id = '<id>'`.
 - Solo mecánicas que existen en el original o que el usuario pidió.
-- La spec debe exigir leer `node_modules/next/dist/docs/01-app/` y usar `/frontend-design` para la UI (ver `CLAUDE.md`).
+- La spec debe exigir leer `node_modules/next/dist/docs/app/` y usar `/frontend-design` para la UI (ver `CLAUDE.md`).
 - No inventes estadísticas ni datos de ejemplo en el catálogo.
 
 ## Arguments

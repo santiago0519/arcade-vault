@@ -121,7 +121,7 @@ Convenciones:
 
 ## Implementation plan
 
-Antes de empezar, leer en `node_modules/next/dist/docs/01-app/` la guía de límites servidor/cliente, `keeping-pages-static.md` y `migrating-to-cache-components.md` (Next 16 con `cacheComponents`).
+Antes de empezar, leer en `node_modules/next/dist/docs/app/guides/` las guías `server-and-client-boundary.md`, `keeping-pages-static.md` y `migrating-to-cache-components.md` (Next 16 con `cacheComponents`).
 
 1. Escribir la migración `add_game_{{id}}` y aplicarla con `apply_migration`; añadir `.cover-{{id}}` en `app/globals.css`. Prueba manual: `execute_sql` devuelve la fila; `list_migrations` la incluye; `/juegos`, `/` y `/salon` muestran el juego; `/juegos/{{id}}` abre el detalle con Partidas `0`, Mejor global `—`.
 2. Crear `engine.ts` portando {{original}} con la API de `create{{Name}}Engine`. Prueba manual: `npm run build` compila sin errores de tipos.
