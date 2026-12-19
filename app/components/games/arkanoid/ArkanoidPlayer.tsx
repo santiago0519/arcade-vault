@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { normalizePlayerName } from '@/app/lib/player-name';
 import {
   ARKANOID_HEIGHT,
@@ -17,6 +18,18 @@ const INITIAL_SNAPSHOT: ArkanoidSnapshot = {
   state: 'loading',
   paused: false,
 };
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+// Quita el foco del botón tras el clic para que Espacio no lo vuelva a pulsar durante la partida.
+function blurTarget(e: MouseEvent<HTMLElement>) {
+  e.currentTarget.blur();
+}
 
 export default function ArkanoidPlayer({ title }: { title: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,6 +55,32 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
     };
   }, []);
 
+  const playing = snap.state === 'playing';
+  const paused = snap.paused;
+
+  // P y Escape alternan la pausa (no con el foco en un campo ni fuera de la partida).
+  useEffect(() => {
+    if (!playing) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || isEditableTarget(e.target)) return;
+      if (e.code !== 'KeyP' && e.key !== 'Escape') return;
+      e.preventDefault();
+      engineRef.current?.togglePause();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [playing]);
+
+  const togglePause = (e: MouseEvent<HTMLButtonElement>) => {
+    blurTarget(e);
+    engineRef.current?.togglePause();
+  };
+
+  const endGame = (e: MouseEvent<HTMLButtonElement>) => {
+    blurTarget(e);
+    engineRef.current?.end();
+  };
+
   return (
     <div className="av-player av-arkanoid fade-in">
       <div className="player-hud">
@@ -65,6 +104,17 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
             <div className="v">{String(snap.level).padStart(2, '0')}</div>
           </div>
         </div>
+        <div className="hud-actions">
+          <button type="button" className="btn yellow" onClick={togglePause} disabled={!playing}>
+            {paused ? 'REANUDAR' : 'PAUSA'}
+          </button>
+          <button type="button" className="btn magenta" onClick={endGame} disabled={!playing}>
+            FIN
+          </button>
+          <Link href="/juegos/arkanoid" className="btn ghost">
+            SALIR
+          </Link>
+        </div>
       </div>
 
       <div className="crt">
@@ -86,6 +136,26 @@ export default function ArkanoidPlayer({ title }: { title: string }) {
               <div className="av-arkanoid-error">
                 <div className="t">NO SE PUDO CARGAR EL JUEGO</div>
                 <div className="d">Revisa tu conexión y recarga la página.</div>
+              </div>
+            </div>
+          )}
+          {paused && (
+            <div className="crt-content" style={{ background: 'rgba(0,0,0,0.6)', zIndex: 5 }}>
+              <div>
+                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                  EN PAUSA
+                </div>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: 11,
+                    color: 'var(--ink-dim)',
+                    marginTop: 10,
+                    letterSpacing: '0.16em',
+                  }}
+                >
+                  PULSA REANUDAR, P O ESC PARA CONTINUAR
+                </div>
               </div>
             </div>
           )}
