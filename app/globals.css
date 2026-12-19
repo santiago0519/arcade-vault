@@ -1205,6 +1205,10 @@
     width: 100%;
     height: 100%;
   }
+  .av-tetris .hud-stat.lines .v {
+    color: var(--magenta);
+    text-shadow: 0 0 6px rgba(255, 0, 110, 0.5);
+  }
   /* fake in-screen game */
   .game-arena {
     position: absolute;
