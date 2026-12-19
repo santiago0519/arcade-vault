@@ -1,5 +1,6 @@
 // Motor de Arkanoid portado desde references/started-games/04-arkanoid/game.js.
-// Sin React y sin acceso a window/document a nivel de módulo.
+// Sin React y sin acceso a window/document a nivel de módulo: todo vive dentro
+// de createArkanoidEngine(), que registra sus listeners y los quita en destroy().
 
 import { BLOCK_COLS, LEVELS, type BlockColor } from './levels';
 import {
@@ -15,6 +16,30 @@ export const ARKANOID_WIDTH = 800;
 export const ARKANOID_HEIGHT = 600;
 
 export type ArkanoidState = 'loading' | 'playing' | 'gameover' | 'win' | 'error';
+
+export interface ArkanoidSnapshot {
+  score: number;
+  lives: number;
+  level: number; // 1..5
+  state: ArkanoidState;
+  paused: boolean;
+}
+
+export interface ArkanoidEngineOptions {
+  canvas: HTMLCanvasElement;
+  onChange: (snapshot: ArkanoidSnapshot) => void; // solo cuando cambia algún campo
+  onGameOver: (finalScore: number) => void; // una vez por partida, también al ganar
+}
+
+export interface ArkanoidEngine {
+  pause(): void;
+  resume(): void;
+  togglePause(): void;
+  setMuted(muted: boolean): void;
+  restart(): void;
+  end(): void; // fuerza gameover y llama a onGameOver
+  destroy(): void; // cancela el rAF, quita los listeners y anula la carga pendiente
+}
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -35,6 +60,11 @@ const BLOCKS_ORIGIN_Y = 80;
 
 const INITIAL_LIVES = 3;
 const BLOCK_POINTS = 10;
+// ms; evita saltos tras un frame largo. Con 50 la pelota del nivel 5 avanza 21,9 px,
+// dentro de la ventana de rebote de la pala (22 px): no subirlo.
+const MAX_DT = 50;
+
+const SPRITESHEET_SRC = '/games/arkanoid/spritesheet-breakout.png';
 
 const COLOR_BG = '#000';
 const COLOR_TEXT = '#fff';
@@ -256,4 +286,194 @@ function draw(ctx: CanvasRenderingContext2D, sheet: CanvasImageSource, g: GameSt
 
   drawHUD(ctx, sheet, g);
   // Sin overlays: la pausa y el fin de partida los muestra la plataforma.
+}
+
+// ── Motor ─────────────────────────────────────────────────────────────────────
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+const KEY_DIRECTIONS: Partial<Record<string, keyof Keys>> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+};
+
+export function createArkanoidEngine(opts: ArkanoidEngineOptions): ArkanoidEngine {
+  const { canvas, onChange, onGameOver } = opts;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Arkanoid: el canvas no soporta contexto 2D');
+
+  const sheet = new Image();
+  const keys: Keys = { left: false, right: false };
+  let g = initGame('loading');
+  let paused = false;
+  let muted = false;
+  let destroyed = false;
+  let rafId: number | null = null;
+  let lastTime: number | null = null;
+  let gameOverNotified = false;
+  let lastSnapshot: ArkanoidSnapshot | null = null;
+
+  const isActive = () => !destroyed && !paused && g.state === 'playing';
+
+  const emit = () => {
+    const snapshot: ArkanoidSnapshot = {
+      score: g.score,
+      lives: g.lives,
+      level: g.level,
+      state: g.state,
+      paused,
+    };
+    const prev = lastSnapshot;
+    if (
+      prev &&
+      prev.score === snapshot.score &&
+      prev.lives === snapshot.lives &&
+      prev.level === snapshot.level &&
+      prev.state === snapshot.state &&
+      prev.paused === snapshot.paused
+    ) {
+      return;
+    }
+    lastSnapshot = snapshot;
+    onChange(snapshot);
+  };
+
+  const stopLoop = () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+  };
+
+  // Pinta y notifica el estado actual; si la partida ha terminado, detiene el loop.
+  const sync = () => {
+    draw(ctx, sheet, g);
+    emit();
+    if (g.state !== 'gameover' && g.state !== 'win') return;
+    stopLoop();
+    if (gameOverNotified) return;
+    gameOverNotified = true;
+    onGameOver(g.score);
+  };
+
+  const loop = (ts: number) => {
+    const dt = lastTime === null ? 0 : Math.min(ts - lastTime, MAX_DT);
+    lastTime = ts;
+    rafId = requestAnimationFrame(loop);
+    update(g, dt / 1000, keys);
+    sync();
+  };
+
+  const startLoop = () => {
+    if (rafId !== null) return;
+    // lastTime a null: el primer frame tras arrancar/reanudar usa dt = 0 (sin saltos).
+    lastTime = null;
+    rafId = requestAnimationFrame(loop);
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    const direction = KEY_DIRECTIONS[e.key];
+    if (!direction || !isActive() || isEditableTarget(e.target)) return;
+    e.preventDefault(); // las flechas harían scroll de la página
+    keys[direction] = true;
+  };
+
+  // Siempre libera la tecla, también en pausa o con el foco en un campo de texto.
+  const onKeyUp = (e: KeyboardEvent) => {
+    const direction = KEY_DIRECTIONS[e.key];
+    if (direction) keys[direction] = false;
+  };
+
+  // Centra la pala en el puntero, convirtiendo de píxeles CSS a píxeles del canvas.
+  const onPointerMove = (e: PointerEvent) => {
+    if (!e.isPrimary || !isActive()) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const x = (e.clientX - rect.left) * (ARKANOID_WIDTH / rect.width);
+    movePaddle(g, x - PADDLE_W / 2);
+  };
+
+  // Con la captura, la pala sigue al dedo aunque se salga del canvas al arrastrar.
+  const onPointerDown = (e: PointerEvent) => {
+    if (!e.isPrimary || !isActive()) return;
+    canvas.setPointerCapture(e.pointerId);
+    onPointerMove(e);
+  };
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+
+  const pause = () => {
+    if (!isActive()) return;
+    paused = true;
+    stopLoop();
+    emit();
+  };
+
+  const resume = () => {
+    if (destroyed || !paused) return;
+    paused = false;
+    startLoop();
+    emit();
+  };
+
+  const engine: ArkanoidEngine = {
+    pause,
+    resume,
+    togglePause() {
+      if (paused) resume();
+      else pause();
+    },
+    setMuted(value) {
+      muted = value;
+    },
+    restart() {
+      if (destroyed || g.state === 'loading' || g.state === 'error') return;
+      stopLoop();
+      g = initGame('playing');
+      paused = false;
+      gameOverNotified = false;
+      sync();
+      startLoop();
+    },
+    end() {
+      if (destroyed || g.state !== 'playing') return;
+      g.state = 'gameover';
+      paused = false;
+      sync();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      stopLoop();
+      sheet.onload = null;
+      sheet.onerror = null;
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+    },
+  };
+
+  // Arranque: la partida empieza cuando carga el spritesheet.
+  sheet.onload = () => {
+    if (destroyed) return;
+    g.state = 'playing';
+    sync();
+    startLoop();
+  };
+  sheet.onerror = () => {
+    if (destroyed) return;
+    g.state = 'error';
+    emit();
+  };
+  emit();
+  sheet.src = SPRITESHEET_SRC;
+
+  return engine;
 }
