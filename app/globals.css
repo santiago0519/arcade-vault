@@ -707,22 +707,6 @@
     filter: drop-shadow(0 0 8px rgba(0, 245, 255, 0.4));
     image-rendering: pixelated;
   }
-  .cover-snake {
-    background: linear-gradient(135deg, #003a2a, #0a0a18);
-  }
-  .cover-snake::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(circle at 70% 50%, var(--magenta) 0 6px, transparent 7px),
-      linear-gradient(90deg, var(--green) 0 40px, transparent 40px) 20% 50% / 200px 12px no-repeat,
-      linear-gradient(90deg, var(--green) 0 12px, transparent 12px) calc(20% + 40px)
-        calc(50% - 12px) / 12px 12px no-repeat,
-      linear-gradient(90deg, var(--green) 0 12px, transparent 12px) calc(20% + 28px)
-        calc(50% - 12px) / 12px 12px no-repeat;
-    filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.6));
-  }
   .cover-glot {
     background: radial-gradient(circle at 50% 50%, #1a002a, #0a0a18);
   }
@@ -803,6 +787,18 @@
     inset: 0;
     background: center / cover no-repeat
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%23c02a3e' d='M0 36h39v19h-39zM40 36h39v19h-39zM80 36h39v19h-39zM120 36h39v19h-39zM160 36h39v19h-39zM200 36h39v19h-39zM240 36h39v19h-39zM280 36h39v19h-39zM320 36h39v19h-39zM360 36h39v19h-39z'/%3E%3Cpath fill='%23ef7b8b' d='M0 36h39v3h-39zM40 36h39v3h-39zM80 36h39v3h-39zM120 36h39v3h-39zM160 36h39v3h-39zM200 36h39v3h-39zM240 36h39v3h-39zM280 36h39v3h-39zM320 36h39v3h-39zM360 36h39v3h-39z'/%3E%3Cpath fill='%23820d30' d='M0 52h39v3h-39zM40 52h39v3h-39zM80 52h39v3h-39zM120 52h39v3h-39zM160 52h39v3h-39zM200 52h39v3h-39zM240 52h39v3h-39zM280 52h39v3h-39zM320 52h39v3h-39zM360 52h39v3h-39z'/%3E%3Cpath fill='%234fc99c' d='M0 56h39v19h-39zM40 56h39v19h-39zM80 56h39v19h-39zM120 56h39v19h-39zM160 56h39v19h-39zM200 56h39v19h-39zM280 56h39v19h-39zM320 56h39v19h-39zM360 56h39v19h-39z'/%3E%3Cpath fill='%23b8f4dc' d='M0 56h39v3h-39zM40 56h39v3h-39zM80 56h39v3h-39zM120 56h39v3h-39zM160 56h39v3h-39zM200 56h39v3h-39zM280 56h39v3h-39zM320 56h39v3h-39zM360 56h39v3h-39z'/%3E%3Cpath fill='%23109384' d='M0 72h39v3h-39zM40 72h39v3h-39zM80 72h39v3h-39zM120 72h39v3h-39zM160 72h39v3h-39zM200 72h39v3h-39zM280 72h39v3h-39zM320 72h39v3h-39zM360 72h39v3h-39z'/%3E%3Cpath fill='%2344aaf3' d='M0 76h39v19h-39zM40 76h39v19h-39zM80 76h39v19h-39zM120 76h39v19h-39zM160 76h39v19h-39zM200 76h39v19h-39zM280 76h39v19h-39zM320 76h39v19h-39zM360 76h39v19h-39z'/%3E%3Cpath fill='%23b9d2f9' d='M0 76h39v3h-39zM40 76h39v3h-39zM80 76h39v3h-39zM120 76h39v3h-39zM160 76h39v3h-39zM200 76h39v3h-39zM280 76h39v3h-39zM320 76h39v3h-39zM360 76h39v3h-39z'/%3E%3Cpath fill='%233870f5' d='M0 92h39v3h-39zM40 92h39v3h-39zM80 92h39v3h-39zM120 92h39v3h-39zM160 92h39v3h-39zM200 92h39v3h-39zM280 92h39v3h-39zM320 92h39v3h-39zM360 92h39v3h-39z'/%3E%3Cpath fill='%23632ff4' d='M0 96h39v19h-39zM40 96h39v19h-39zM80 96h39v19h-39zM120 96h39v19h-39zM160 96h39v19h-39zM280 96h39v19h-39zM320 96h39v19h-39zM360 96h39v19h-39z'/%3E%3Cpath fill='%23916afb' d='M0 96h39v3h-39zM40 96h39v3h-39zM80 96h39v3h-39zM120 96h39v3h-39zM160 96h39v3h-39zM280 96h39v3h-39zM320 96h39v3h-39zM360 96h39v3h-39z'/%3E%3Cpath fill='%235c21a3' d='M0 112h39v3h-39zM40 112h39v3h-39zM80 112h39v3h-39zM120 112h39v3h-39zM160 112h39v3h-39zM280 112h39v3h-39zM320 112h39v3h-39zM360 112h39v3h-39z'/%3E%3Cpath fill='%23d9bd4c' d='M0 116h39v19h-39zM40 116h39v19h-39zM120 116h39v19h-39zM160 116h39v19h-39zM280 116h39v19h-39zM320 116h39v19h-39zM360 116h39v19h-39z'/%3E%3Cpath fill='%23eedd9b' d='M0 116h39v3h-39zM40 116h39v3h-39zM120 116h39v3h-39zM160 116h39v3h-39zM280 116h39v3h-39zM320 116h39v3h-39zM360 116h39v3h-39z'/%3E%3Cpath fill='%23aa7d1d' d='M0 132h39v3h-39zM40 132h39v3h-39zM120 132h39v3h-39zM160 132h39v3h-39zM280 132h39v3h-39zM320 132h39v3h-39zM360 132h39v3h-39z'/%3E%3Cpath fill='%23fc7d1c' d='M0 136h39v19h-39zM40 136h39v19h-39zM160 136h39v19h-39zM320 136h39v19h-39zM360 136h39v19h-39z'/%3E%3Cpath fill='%23f7aa73' d='M0 136h39v3h-39zM40 136h39v3h-39zM160 136h39v3h-39zM320 136h39v3h-39zM360 136h39v3h-39z'/%3E%3Cpath fill='%23d23819' d='M0 152h39v3h-39zM40 152h39v3h-39zM160 152h39v3h-39zM320 152h39v3h-39zM360 152h39v3h-39z'/%3E%3Cpath fill='%23fc7d1c' d='M284 139h8v5h-8zM298 136h6v6h-6zM310 141h7v5h-7zM289 151h5v5h-5zM304 152h8v4h-8z'/%3E%3Cpath fill='%23d23819' d='M294 145h4v4h-4zM314 150h4v4h-4zM281 159h4v4h-4zM300 162h4v4h-4z'/%3E%3Ccircle cx='272' cy='188' r='9' fill='%23bababe'/%3E%3Ccircle cx='269' cy='185' r='4' fill='%23fff'/%3E%3Cpath fill='%23f6f2f2' d='M170 256h110v7h-110z'/%3E%3Cpath fill='%23babac5' d='M170 263h110v7h-110z'/%3E%3Cpath fill='%23ff4545' d='M164 255h11v16h-11zM275 255h11v16h-11zM219 256h12v14h-12z'/%3E%3C/svg%3E");
+  }
+  /* Snake: paleta del tablero; la serpiente dobla la esquina y encara la manzana de fruits.png */
+  .cover-snake {
+    background: #0a0f0a;
+    overflow: hidden;
+  }
+  .cover-snake::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: center / cover no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMid slice' shape-rendering='crispEdges'%3E%3Cpath d='M40 0v300M80 0v300M120 0v300M160 0v300M200 0v300M240 0v300M280 0v300M320 0v300M360 0v300M0 30h400M0 70h400M0 110h400M0 150h400M0 190h400M0 230h400M0 270h400' stroke='%23142014' stroke-width='2'/%3E%3Cpath fill='%233fa34d' d='M-39 191h38v38h-38zM1 191h38v38h-38zM41 191h38v38h-38zM81 191h38v38h-38zM81 151h38v38h-38zM81 111h38v38h-38zM121 111h38v38h-38zM161 111h38v38h-38z'/%3E%3Cpath fill='%232b7a38' d='M-39 223h38v6h-38zM1 223h38v6h-38zM41 223h38v6h-38zM81 223h38v6h-38zM81 183h38v6h-38zM81 143h38v6h-38zM121 143h38v6h-38zM161 143h38v6h-38z'/%3E%3Cpath fill='%235fd068' d='M201 111h38v38h-38z'/%3E%3Cpath fill='%230a0f0a' d='M226 118h7v7h-7zM226 135h7v7h-7z'/%3E%3Cg transform='translate(326.25 110) scale(2.5)'%3E%3Cpath fill='%2349c527' d='M6 1h4v1h-4zM6 2h3v1h-3z'/%3E%3Cpath fill='%23976e4c' d='M5 2h1v1h-1zM5 3h1v1h-1z'/%3E%3Cpath fill='%23e7471d' d='M3 4h5v1h-5zM2 5h1v1h-1zM5 5h4v1h-4zM1 6h1v1h-1zM5 6h5v1h-5zM0 7h1v1h-1zM4 7h7v1h-7zM0 8h2v1h-2zM3 8h8v1h-8zM0 9h11v1h-11zM0 10h11v1h-11zM0 11h11v1h-11zM1 12h9v1h-9zM2 13h7v1h-7zM3 14h5v1h-5z'/%3E%3Cpath fill='%23ee755c' d='M3 5h2v1h-2zM2 6h3v1h-3zM1 7h3v1h-3zM2 8h1v1h-1z'/%3E%3C/g%3E%3C/svg%3E");
   }
   .cover-rocas {
     background: radial-gradient(circle at 50% 50%, #0a0a30, #000);
@@ -1351,6 +1347,74 @@
       min-width: 0;
     }
     .av-arkanoid .modal .input-row .btn {
+      flex: 1;
+    }
+  }
+  /* ===== snake (juego real): solo reglas con prefijo .av-snake ===== */
+  .av-snake-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none; /* deslizar el dedo gira la serpiente, no mueve la página */
+  }
+  .av-snake .hud-stat.fruits .v {
+    color: var(--green);
+    text-shadow: 0 0 6px rgba(0, 255, 136, 0.5);
+  }
+  .av-snake-win {
+    margin-bottom: 18px;
+    font-family: var(--pixel);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--green);
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+  }
+  .av-snake-error {
+    padding: 0 16px;
+  }
+  .av-snake-error .t {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--magenta);
+    text-shadow: 0 0 6px rgba(255, 0, 110, 0.5);
+  }
+  .av-snake-error .d {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
+  @media (max-width: 640px) {
+    .av-snake .player-hud {
+      padding: 12px;
+    }
+    .av-snake .crt {
+      padding: 12px;
+      border-radius: 18px;
+    }
+    .av-snake .crt-screen {
+      border-radius: 8px / 18px;
+    }
+    .av-snake .crt-bottom {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .av-snake .modal {
+      padding: 24px 18px;
+    }
+    .av-snake .modal .input-row {
+      flex-wrap: wrap;
+    }
+    .av-snake .modal .input-row input {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+    .av-snake .modal .input-row .btn {
       flex: 1;
     }
   }
