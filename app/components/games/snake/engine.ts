@@ -1,5 +1,6 @@
 // Motor de Snake. No hay un game.js que portar: las reglas se definen en
-// specs/10-juego-snake.md. Sin React y sin acceso a window/document a nivel de módulo.
+// specs/10-juego-snake.md. Sin React y sin acceso a window/document a nivel de módulo:
+// todo vive dentro de createSnakeEngine(), que registra sus listeners y los quita en destroy().
 
 import { FRUIT_SPRITES, type FruitSprite } from './sprites';
 
@@ -7,6 +8,29 @@ export const SNAKE_WIDTH = 800;
 export const SNAKE_HEIGHT = 600;
 
 export type SnakeState = 'loading' | 'playing' | 'gameover' | 'win' | 'error';
+
+export interface SnakeSnapshot {
+  score: number;
+  level: number;
+  fruits: number; // frutas comidas en la partida
+  state: SnakeState;
+  paused: boolean;
+}
+
+export interface SnakeEngineOptions {
+  canvas: HTMLCanvasElement;
+  onChange: (snapshot: SnakeSnapshot) => void; // solo cuando cambia algún campo
+  onGameOver: (finalScore: number) => void; // una vez por partida, también al ganar
+}
+
+export interface SnakeEngine {
+  pause(): void;
+  resume(): void;
+  togglePause(): void;
+  restart(): void;
+  end(): void; // fuerza gameover y llama a onGameOver
+  destroy(): void; // cancela el rAF, quita los listeners y anula la carga pendiente
+}
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -22,10 +46,15 @@ const START_LENGTH = 3;
 const BASE_STEP_MS = 160; // intervalo por paso en el nivel 1
 const STEP_MS_PER_LEVEL = 10;
 const MIN_STEP_MS = 70; // se alcanza en el nivel 10
+// ms; evita saltos tras un frame largo. Al ser menor que MIN_STEP_MS, nunca hay
+// más de un paso por frame.
+const MAX_DT = 50;
 
 const MAX_QUEUED_TURNS = 2;
 const FRUITS_PER_LEVEL = 5;
 const POINTS_PER_LEVEL = 10; // cada fruta vale 10 × nivel
+
+const FRUITS_SRC = '/games/snake/fruits.png';
 
 const COLOR_BG = '#0a0f0a';
 const COLOR_GRID = '#142014';
@@ -259,4 +288,176 @@ function draw(ctx: CanvasRenderingContext2D, sheet: CanvasImageSource, g: GameSt
   drawSnake(ctx, g.snake, g.direction);
   drawHUD(ctx, g);
   // Sin overlays: la pausa y el fin de partida los muestra la plataforma.
+}
+
+// ── Motor ─────────────────────────────────────────────────────────────────────
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+// Por event.code: WASD conserva su posición física en cualquier distribución de teclado.
+const KEY_DIRECTIONS: Partial<Record<string, Direction>> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  KeyW: 'up',
+  KeyS: 'down',
+  KeyA: 'left',
+  KeyD: 'right',
+};
+
+export function createSnakeEngine(opts: SnakeEngineOptions): SnakeEngine {
+  const { canvas, onChange, onGameOver } = opts;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Snake: el canvas no soporta contexto 2D');
+
+  const sheet = new Image();
+  let g = initGame('loading');
+  let paused = false;
+  let destroyed = false;
+  let rafId: number | null = null;
+  let lastTime: number | null = null;
+  let elapsed = 0; // ms acumulados desde el último paso
+  let gameOverNotified = false;
+  let lastSnapshot: SnakeSnapshot | null = null;
+
+  const isActive = () => !destroyed && !paused && g.state === 'playing';
+
+  const emit = () => {
+    const snapshot: SnakeSnapshot = {
+      score: g.score,
+      level: g.level,
+      fruits: g.fruits,
+      state: g.state,
+      paused,
+    };
+    const prev = lastSnapshot;
+    if (
+      prev &&
+      prev.score === snapshot.score &&
+      prev.level === snapshot.level &&
+      prev.fruits === snapshot.fruits &&
+      prev.state === snapshot.state &&
+      prev.paused === snapshot.paused
+    ) {
+      return;
+    }
+    lastSnapshot = snapshot;
+    onChange(snapshot);
+  };
+
+  const stopLoop = () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+  };
+
+  // Pinta y notifica el estado actual; si la partida ha terminado, detiene el loop.
+  const sync = () => {
+    draw(ctx, sheet, g);
+    emit();
+    if (g.state !== 'gameover' && g.state !== 'win') return;
+    stopLoop();
+    if (gameOverNotified) return;
+    gameOverNotified = true;
+    onGameOver(g.score);
+  };
+
+  // Entre paso y paso no cambia nada en pantalla, así que solo se repinta al avanzar.
+  const loop = (ts: number) => {
+    const dt = lastTime === null ? 0 : Math.min(ts - lastTime, MAX_DT);
+    lastTime = ts;
+    rafId = requestAnimationFrame(loop);
+    elapsed += dt;
+    const interval = stepInterval(g.level);
+    if (elapsed < interval) return;
+    elapsed -= interval;
+    step(g);
+    sync();
+  };
+
+  const startLoop = () => {
+    if (rafId !== null) return;
+    // lastTime a null: el primer frame tras arrancar/reanudar usa dt = 0 (sin saltos).
+    lastTime = null;
+    rafId = requestAnimationFrame(loop);
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return; // atajos como Ctrl+W
+    const direction = KEY_DIRECTIONS[e.code];
+    if (!direction || !isActive() || isEditableTarget(e.target)) return;
+    if (e.code.startsWith('Arrow')) e.preventDefault(); // harían scroll de la página
+    queueTurn(g, direction);
+  };
+
+  window.addEventListener('keydown', onKeyDown);
+
+  const pause = () => {
+    if (!isActive()) return;
+    paused = true;
+    stopLoop();
+    emit();
+  };
+
+  const resume = () => {
+    if (destroyed || !paused) return;
+    paused = false;
+    startLoop();
+    emit();
+  };
+
+  const engine: SnakeEngine = {
+    pause,
+    resume,
+    togglePause() {
+      if (paused) resume();
+      else pause();
+    },
+    restart() {
+      if (destroyed || g.state === 'loading' || g.state === 'error') return;
+      stopLoop();
+      g = initGame('playing'); // también vacía la cola de giros
+      paused = false;
+      elapsed = 0;
+      gameOverNotified = false;
+      sync();
+      startLoop();
+    },
+    end() {
+      if (destroyed || g.state !== 'playing') return;
+      g.state = 'gameover';
+      paused = false;
+      sync();
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      stopLoop();
+      sheet.onload = null;
+      sheet.onerror = null;
+      window.removeEventListener('keydown', onKeyDown);
+    },
+  };
+
+  // Arranque: la partida empieza cuando carga la hoja de frutas.
+  sheet.onload = () => {
+    if (destroyed) return;
+    g.state = 'playing';
+    sync();
+    startLoop();
+  };
+  sheet.onerror = () => {
+    if (destroyed) return;
+    g.state = 'error';
+    emit();
+  };
+  emit();
+  sheet.src = FRUITS_SRC;
+
+  return engine;
 }
