@@ -1360,6 +1360,15 @@
     color: var(--green);
     text-shadow: 0 0 6px rgba(0, 255, 136, 0.5);
   }
+  .av-snake-win {
+    margin-bottom: 18px;
+    font-family: var(--pixel);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--green);
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+  }
   .av-snake-error {
     padding: 0 16px;
   }

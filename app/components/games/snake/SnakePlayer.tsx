@@ -36,6 +36,9 @@ export default function SnakePlayer({ title }: { title: string }) {
   const engineRef = useRef<SnakeEngine | null>(null);
   const [snap, setSnap] = useState<SnakeSnapshot>(INITIAL_SNAPSHOT);
   const [name] = useState('');
+  // Fin de partida: lo abre el motor (choque, tablero lleno o end()) con la puntuación real.
+  const [over, setOver] = useState(false);
+  const [finalScore, setFinalScore] = useState(0);
 
   // El motor se crea al montar y se destruye al desmontar (navegación, Strict Mode),
   // así no quedan listeners de window ni loops de requestAnimationFrame duplicados.
@@ -46,7 +49,10 @@ export default function SnakePlayer({ title }: { title: string }) {
       canvas,
       // El motor solo emite cuando cambia algún campo: no hay un render por frame.
       onChange: setSnap,
-      onGameOver: () => {},
+      onGameOver: (score) => {
+        setFinalScore(score);
+        setOver(true);
+      },
     });
     engineRef.current = engine;
     return () => {
@@ -79,6 +85,12 @@ export default function SnakePlayer({ title }: { title: string }) {
   const endGame = (e: MouseEvent<HTMLButtonElement>) => {
     blurTarget(e);
     engineRef.current?.end();
+  };
+
+  const playAgain = (e: MouseEvent<HTMLButtonElement>) => {
+    blurTarget(e);
+    setOver(false);
+    engineRef.current?.restart();
   };
 
   return (
@@ -165,6 +177,25 @@ export default function SnakePlayer({ title }: { title: string }) {
           <span>{title} · CRT-83 · 60 HZ</span>
         </div>
       </div>
+
+      {over && (
+        <div className="modal-bd">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="snake-fin">
+            <h2 id="snake-fin">FIN DEL JUEGO</h2>
+            {snap.state === 'win' && <div className="av-snake-win">¡LLENASTE EL TABLERO!</div>}
+            <div className="final-label">PUNTUACIÓN FINAL</div>
+            <div className="final">{finalScore.toLocaleString('es-ES')}</div>
+            <div className="actions">
+              <button type="button" className="btn" onClick={playAgain}>
+                JUGAR DE NUEVO
+              </button>
+              <Link href="/juegos" className="btn magenta">
+                VOLVER AL VAULT
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
