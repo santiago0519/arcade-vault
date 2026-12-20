@@ -1356,6 +1356,10 @@
     width: 100%;
     height: 100%;
   }
+  .av-snake .hud-stat.fruits .v {
+    color: var(--green);
+    text-shadow: 0 0 6px rgba(0, 255, 136, 0.5);
+  }
   .av-snake-error {
     padding: 0 16px;
   }
