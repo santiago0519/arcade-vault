@@ -164,7 +164,7 @@ export default function SnakePlayer({ title }: { title: string }) {
             ref={canvasRef}
             width={SNAKE_WIDTH}
             height={SNAKE_HEIGHT}
-            aria-label="Snake: gira la serpiente con las flechas o con las teclas W, A, S y D"
+            aria-label="Snake: gira la serpiente con las flechas, con las teclas W, A, S y D o deslizando el dedo"
             className="av-snake-canvas"
           />
           {snap.state === 'loading' && (

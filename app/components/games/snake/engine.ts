@@ -54,6 +54,8 @@ const MAX_QUEUED_TURNS = 2;
 const FRUITS_PER_LEVEL = 5;
 const POINTS_PER_LEVEL = 10; // cada fruta vale 10 × nivel
 
+const SWIPE_PX = 24; // px CSS que hay que recorrer con el dedo para girar
+
 const FRUITS_SRC = '/games/snake/fruits.png';
 
 const COLOR_BG = '#0a0f0a';
@@ -324,6 +326,7 @@ export function createSnakeEngine(opts: SnakeEngineOptions): SnakeEngine {
   let lastTime: number | null = null;
   let elapsed = 0; // ms acumulados desde el último paso
   let gameOverNotified = false;
+  let swipeOrigin: { x: number; y: number } | null = null; // null sin gesto en curso
   let lastSnapshot: SnakeSnapshot | null = null;
 
   const isActive = () => !destroyed && !paused && g.state === 'playing';
@@ -395,7 +398,38 @@ export function createSnakeEngine(opts: SnakeEngineOptions): SnakeEngine {
     queueTurn(g, direction);
   };
 
+  // Con la captura, el gesto sigue aunque el dedo se salga del canvas.
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || !isActive()) return;
+    canvas.setPointerCapture(e.pointerId);
+    swipeOrigin = { x: e.clientX, y: e.clientY };
+  };
+
+  // Gira en cuanto se recorre la distancia, sin esperar a levantar el dedo. El origen
+  // pasa a la posición actual para poder encadenar giros en el mismo gesto.
+  const onPointerMove = (e: PointerEvent) => {
+    if (!swipeOrigin || !e.isPrimary) return;
+    if (!isActive()) {
+      swipeOrigin = null;
+      return;
+    }
+    const dx = e.clientX - swipeOrigin.x;
+    const dy = e.clientY - swipeOrigin.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
+    if (Math.abs(dx) > Math.abs(dy)) queueTurn(g, dx > 0 ? 'right' : 'left');
+    else queueTurn(g, dy > 0 ? 'down' : 'up');
+    swipeOrigin = { x: e.clientX, y: e.clientY };
+  };
+
+  const onPointerEnd = (e: PointerEvent) => {
+    if (e.isPrimary) swipeOrigin = null;
+  };
+
   window.addEventListener('keydown', onKeyDown);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerEnd);
+  canvas.addEventListener('pointercancel', onPointerEnd);
 
   const pause = () => {
     if (!isActive()) return;
@@ -441,6 +475,10 @@ export function createSnakeEngine(opts: SnakeEngineOptions): SnakeEngine {
       sheet.onload = null;
       sheet.onerror = null;
       window.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerEnd);
+      canvas.removeEventListener('pointercancel', onPointerEnd);
     },
   };
 

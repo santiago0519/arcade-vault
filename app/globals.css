@@ -1355,6 +1355,7 @@
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none; /* deslizar el dedo gira la serpiente, no mueve la página */
   }
   .av-snake .hud-stat.fruits .v {
     color: var(--green);
