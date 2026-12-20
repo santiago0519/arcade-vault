@@ -1,6 +1,6 @@
 # SPEC 10 — Juego real de SNAKE
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 06, SPEC 07
 > **Date:** 2026-12-19
 > **Objective:** Crear un Snake con las frutas de `references/source-assets/snake-assets/` y jugarlo de verdad en `/juegos/snake/jugar`, como entrada `snake` del catálogo en Supabase, con HUD, pausa, control táctil, fin de partida y guardado de puntuación en el leaderboard.
