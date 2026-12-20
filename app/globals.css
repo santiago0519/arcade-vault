@@ -1350,6 +1350,28 @@
       flex: 1;
     }
   }
+  /* ===== snake (juego real): solo reglas con prefijo .av-snake ===== */
+  .av-snake-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .av-snake-error {
+    padding: 0 16px;
+  }
+  .av-snake-error .t {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--magenta);
+    text-shadow: 0 0 6px rgba(255, 0, 110, 0.5);
+  }
+  .av-snake-error .d {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
   /* fake in-screen game */
   .game-arena {
     position: absolute;
