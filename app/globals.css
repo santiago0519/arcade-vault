@@ -1386,6 +1386,38 @@
     line-height: 1.5;
     color: var(--ink-dim);
   }
+  @media (max-width: 640px) {
+    .av-snake .player-hud {
+      padding: 12px;
+    }
+    .av-snake .crt {
+      padding: 12px;
+      border-radius: 18px;
+    }
+    .av-snake .crt-screen {
+      border-radius: 8px / 18px;
+    }
+    .av-snake .crt-bottom {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .av-snake .modal {
+      padding: 24px 18px;
+    }
+    .av-snake .modal .input-row {
+      flex-wrap: wrap;
+    }
+    .av-snake .modal .input-row input {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+    .av-snake .modal .input-row .btn {
+      flex: 1;
+    }
+  }
   /* fake in-screen game */
   .game-arena {
     position: absolute;

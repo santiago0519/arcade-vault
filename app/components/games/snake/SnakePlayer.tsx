@@ -204,6 +204,7 @@ export default function SnakePlayer({ title }: { title: string }) {
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
           <span>{title} · CRT-83 · 60 HZ</span>
+          <span>SPRITES: GOOGLE SNAKE</span>
         </div>
       </div>
 
