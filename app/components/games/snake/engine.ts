@@ -12,6 +12,8 @@ export type SnakeState = 'loading' | 'playing' | 'gameover' | 'win' | 'error';
 
 const COLS = 20;
 const ROWS = 14;
+const CELL = 40;
+const BOARD_Y = 40; // el tablero empieza bajo la franja del HUD
 
 const START_ROW = 7;
 const START_HEAD_COL = 5;
@@ -24,6 +26,28 @@ const MIN_STEP_MS = 70; // se alcanza en el nivel 10
 const MAX_QUEUED_TURNS = 2;
 const FRUITS_PER_LEVEL = 5;
 const POINTS_PER_LEVEL = 10; // cada fruta vale 10 × nivel
+
+const COLOR_BG = '#0a0f0a';
+const COLOR_GRID = '#142014';
+const COLOR_DIVIDER = '#2b7a38';
+const COLOR_BODY = '#3fa34d';
+const COLOR_BODY_EDGE = '#2b7a38';
+const COLOR_HEAD = '#5fd068';
+const COLOR_EYE = '#0a0f0a';
+const COLOR_TEXT = '#fff';
+
+const LINE_W = 2; // rejilla y separador del HUD
+const SEGMENT_GAP = 1; // px libres a cada lado del segmento
+const SEGMENT_SIZE = CELL - SEGMENT_GAP * 2;
+const BODY_EDGE_H = 6;
+const EYE_SIZE = 6;
+const EYE_NEAR = 8; // distancia de los ojos a los bordes de la celda
+const EYE_FAR = CELL - EYE_NEAR - EYE_SIZE;
+const FRUIT_SCALE = 0.2; // cada píxel del dibujo (10 px en la hoja) ocupa 2×2
+
+const HUD_FONT = 'bold 18px monospace';
+const HUD_MARGIN = 10;
+const HUD_TEXT_Y = 20;
 
 // ── Estado ────────────────────────────────────────────────────────────────────
 
@@ -146,4 +170,93 @@ function step(g: GameState) {
   g.snake.unshift(head);
   if (g.fruit && sameCell(head, g.fruit)) eatFruit(g);
   else g.snake.pop();
+}
+
+// ── Dibujo ────────────────────────────────────────────────────────────────────
+
+// Esquina superior izquierda de los dos ojos dentro de la celda, según la marcha.
+const EYES: Record<Direction, [number, number][]> = {
+  up: [
+    [EYE_NEAR, EYE_NEAR],
+    [EYE_FAR, EYE_NEAR],
+  ],
+  down: [
+    [EYE_NEAR, EYE_FAR],
+    [EYE_FAR, EYE_FAR],
+  ],
+  left: [
+    [EYE_NEAR, EYE_NEAR],
+    [EYE_NEAR, EYE_FAR],
+  ],
+  right: [
+    [EYE_FAR, EYE_NEAR],
+    [EYE_FAR, EYE_FAR],
+  ],
+};
+
+function cellOrigin({ col, row }: Cell): { x: number; y: number } {
+  return { x: col * CELL, y: BOARD_Y + row * CELL };
+}
+
+function drawBoard(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = COLOR_BG;
+  ctx.fillRect(0, 0, SNAKE_WIDTH, SNAKE_HEIGHT);
+
+  ctx.fillStyle = COLOR_GRID;
+  for (let col = 1; col < COLS; col++) {
+    ctx.fillRect(col * CELL - LINE_W / 2, BOARD_Y, LINE_W, ROWS * CELL);
+  }
+  for (let row = 1; row < ROWS; row++) {
+    ctx.fillRect(0, BOARD_Y + row * CELL - LINE_W / 2, SNAKE_WIDTH, LINE_W);
+  }
+
+  ctx.fillStyle = COLOR_DIVIDER;
+  ctx.fillRect(0, BOARD_Y - LINE_W, SNAKE_WIDTH, LINE_W);
+}
+
+function drawFruit(ctx: CanvasRenderingContext2D, sheet: CanvasImageSource, fruit: Fruit) {
+  const { x, y, w, h } = fruit.sprite;
+  const origin = cellOrigin(fruit);
+  const dw = w * FRUIT_SCALE;
+  const dh = h * FRUIT_SCALE;
+  ctx.drawImage(sheet, x, y, w, h, origin.x + (CELL - dw) / 2, origin.y + (CELL - dh) / 2, dw, dh);
+}
+
+function drawSnake(ctx: CanvasRenderingContext2D, snake: Cell[], direction: Direction) {
+  const [head, ...body] = snake;
+
+  for (const segment of body) {
+    const { x, y } = cellOrigin(segment);
+    ctx.fillStyle = COLOR_BODY;
+    ctx.fillRect(x + SEGMENT_GAP, y + SEGMENT_GAP, SEGMENT_SIZE, SEGMENT_SIZE);
+    ctx.fillStyle = COLOR_BODY_EDGE;
+    ctx.fillRect(x + SEGMENT_GAP, y + CELL - SEGMENT_GAP - BODY_EDGE_H, SEGMENT_SIZE, BODY_EDGE_H);
+  }
+
+  const { x, y } = cellOrigin(head);
+  ctx.fillStyle = COLOR_HEAD;
+  ctx.fillRect(x + SEGMENT_GAP, y + SEGMENT_GAP, SEGMENT_SIZE, SEGMENT_SIZE);
+  ctx.fillStyle = COLOR_EYE;
+  for (const [dx, dy] of EYES[direction]) ctx.fillRect(x + dx, y + dy, EYE_SIZE, EYE_SIZE);
+}
+
+function drawHUD(ctx: CanvasRenderingContext2D, g: GameState) {
+  ctx.fillStyle = COLOR_TEXT;
+  ctx.font = HUD_FONT;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(`PUNTOS: ${g.score.toLocaleString('es-ES')}`, HUD_MARGIN, HUD_TEXT_Y);
+  ctx.textAlign = 'center';
+  ctx.fillText(`NIVEL: ${g.level}`, SNAKE_WIDTH / 2, HUD_TEXT_Y);
+  ctx.textAlign = 'right';
+  ctx.fillText(`FRUTAS: ${g.fruits}`, SNAKE_WIDTH - HUD_MARGIN, HUD_TEXT_Y);
+}
+
+function draw(ctx: CanvasRenderingContext2D, sheet: CanvasImageSource, g: GameState) {
+  ctx.imageSmoothingEnabled = false;
+  drawBoard(ctx);
+  if (g.fruit) drawFruit(ctx, sheet, g.fruit);
+  drawSnake(ctx, g.snake, g.direction);
+  drawHUD(ctx, g);
+  // Sin overlays: la pausa y el fin de partida los muestra la plataforma.
 }
